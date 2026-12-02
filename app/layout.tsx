@@ -6,6 +6,7 @@ import { RetroLayout } from '@/lib/templates/retro';
 import { FuturisticLayout } from '@/lib/templates/futuristic';
 import { ExecutiveLayout } from '@/lib/templates/executive';
 import { getSiteSeo } from '@/lib/module-seo';
+import { delayGoogleTags } from '@/lib/delay-google-tags';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import './globals.css';
 
@@ -64,9 +65,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     TemplateLayout = ModernLayout;
   }
 
-  const customHead      = tenant?.customCodeHead ?? '';
-  const customBodyStart = tenant?.customCodeBodyStart ?? '';
-  const customBodyEnd   = tenant?.customCodeBodyEnd ?? '';
+  // gtag.js / gtm.js load on first interaction or after a few seconds; ad
+  // clicks load them right away. See lib/delay-google-tags.ts.
+  const { head: customHead, bodyStart: customBodyStart, bodyEnd: customBodyEnd } = delayGoogleTags({
+    head: tenant?.customCodeHead ?? '',
+    bodyStart: tenant?.customCodeBodyStart ?? '',
+    bodyEnd: tenant?.customCodeBodyEnd ?? '',
+  });
 
   return (
     <html lang="en" className="h-full antialiased">

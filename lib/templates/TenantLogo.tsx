@@ -1,3 +1,4 @@
+import { getImageProps } from 'next/image';
 import Link from 'next/link';
 
 /**
@@ -28,14 +29,27 @@ const SIZING: Record<TenantLogoProps['variant'], { maxHeight: string; maxWidth: 
   footer: { maxHeight: 'clamp(28px, 5vw, 44px)', maxWidth: '180px' },
 };
 
+/**
+ * Same-looking but lighter source: the uploaded original goes through Next's
+ * optimizer (AVIF/WebP, at most 640px wide — 2x the widest box we render).
+ *
+ * A single `src` on purpose: the <img> is sized from its intrinsic dimensions,
+ * so a density `srcset` would shrink small logos on retina screens. SVGs are
+ * served as-is (the optimizer rejects them).
+ */
+function optimizedSrc(src: string): string {
+  if (/\.svg(?:[?#]|$)/i.test(src)) return src;
+  return getImageProps({ src, alt: '', width: 320, height: 320 }).props.src;
+}
+
 export function TenantLogo({ src, alt, variant, linked = true, className, maxHeight: maxHeightProp, maxWidth: maxWidthProp }: TenantLogoProps) {
   const maxHeight = maxHeightProp ?? SIZING[variant].maxHeight;
   const maxWidth = maxWidthProp ?? SIZING[variant].maxWidth;
 
   const img = (
-    // eslint-disable-next-line @next/next/no-img-element -- logo is a remote tenant asset of unknown intrinsic size; CSS object-fit handles sizing.
+    // eslint-disable-next-line @next/next/no-img-element -- logo has unknown intrinsic size; CSS object-fit handles sizing and the src is already optimized.
     <img
-      src={src}
+      src={optimizedSrc(src)}
       alt={alt}
       style={{
         height: 'auto',
